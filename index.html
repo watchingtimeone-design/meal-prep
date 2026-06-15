@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Houston's Meal Prep</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f0f0f; color: #f0f0f0; padding: 20px; max-width: 600px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .subtitle { font-size: 13px; color: #888; margin-bottom: 24px; }
+  .macros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+  .macro { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 8px; padding: 8px 12px; font-size: 12px; color: #aaa; }
+  .macro span { display: block; font-size: 16px; font-weight: 700; color: #fff; }
+  h2 { font-size: 13px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+  .section { margin-bottom: 32px; }
+
+  /* Shopping List */
+  .shop-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #1e1e1e; cursor: pointer; }
+  .shop-item:last-child { border-bottom: none; }
+  .shop-item input[type="checkbox"] { display: none; }
+  .check-box { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #333; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .shop-item.checked .check-box { background: #22c55e; border-color: #22c55e; }
+  .shop-item.checked .check-box::after { content: '✓'; color: #fff; font-size: 13px; font-weight: 700; }
+  .shop-item.checked .item-text { text-decoration: line-through; color: #555; }
+  .item-text { font-size: 15px; }
+  .item-detail { font-size: 12px; color: #666; margin-top: 2px; }
+
+  /* Recipes */
+  .recipe { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
+  .recipe-header { padding: 16px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .recipe-title { font-size: 16px; font-weight: 600; }
+  .recipe-sub { font-size: 12px; color: #666; margin-top: 2px; }
+  .recipe-toggle { color: #555; font-size: 18px; transition: transform 0.2s; }
+  .recipe.open .recipe-toggle { transform: rotate(180deg); }
+  .recipe-body { display: none; padding: 0 16px 16px; border-top: 1px solid #2a2a2a; }
+  .recipe.open .recipe-body { display: block; }
+  .recipe-body h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #666; margin: 14px 0 8px; }
+  .recipe-body ul, .recipe-body ol { padding-left: 18px; }
+  .recipe-body li { font-size: 14px; color: #ccc; margin-bottom: 6px; line-height: 1.5; }
+
+  .progress-bar { background: #1a1a1a; border-radius: 999px; height: 6px; margin-bottom: 6px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #22c55e; border-radius: 999px; transition: width 0.3s; }
+  .progress-label { font-size: 12px; color: #666; margin-bottom: 20px; }
+  .section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #22c55e; padding: 14px 0 4px; }
+</style>
+</head>
+<body>
+
+<h1>Houston's Meal Prep</h1>
+<p class="subtitle">5 meals · Weekly prep plan</p>
+
+<div class="macros">
+  <div class="macro"><span>220g</span>Protein</div>
+  <div class="macro"><span>260g</span>Carbs</div>
+  <div class="macro"><span>75g</span>Fat</div>
+  <div class="macro"><span>~2,875</span>Calories</div>
+</div>
+
+<!-- Shopping List -->
+<div class="section">
+  <h2>Shopping List</h2>
+  <div class="progress-bar"><div class="progress-fill" id="progress" style="width:0%"></div></div>
+  <p class="progress-label" id="progress-label">0 of 18 items checked</p>
+
+  <div id="shopping-list">
+
+    <div class="section-label">Produce</div>
+    <div class="shop-item" onclick="toggle(this)">
+      <div class="check-box"></div>
+      <div><div class="item-text">Mushrooms</div><div class="item-detail">2 packs (8 oz each)</div></div>
+    </div>
+    <div class="shop-item" onclick="toggle(this)">
+      <div class="check-box"></div>
+      <div><div class="item-text">Bell peppers</div><div class="item-detail">3 mixed colors</div></div>
+    </div>
+    <div class="shop-item" onclick="toggle(this)">
+      <div class="check-box"></div>
+      <div><div class="item-text">Carrots</div><div class="item-detail">4 large</div></div>
+    </div>
+    <div class="shop-item" onclick="toggle(this)">
+      <div class="check-box"></div>
+      <div><div class="item-text">Potatoes</div><div class="item-detail">4 medium</div></div>
+    </div>
+    <div class="shop-item" onclick="toggle(this)">
+      <div class="check-box"></div>
+      <div><div class="item-text">Onions</div><div class="item-detail">3 large</div></div>
+    </div>
+    <div class="shop-item" onclick="toggle(this)">
+      <div class="check-box"></div>
+      <div><div class="item-text">Garlic</div><div class="item-detail">1 head</div></div>
+    </div>
+    <div class="shop-item" onclick="toggle(this)">
+      <div class="check-box"></div>
+      <div><div class="item-text">Fresh ginger</div><div class="item-detail">1 small piece (or ground)</div></div>
+    </div>
+
+    <div class="section-label">Meat & Seafood</div>
+    <div class="shop-item" onclick="toggle(this)">
+      <div class="check-box"></div>
+      <div><div class="item-text">Chicken breast</div><div class="item-detail">5 lbs</div></div>
+    </div>
+    <div class="shop-item" onclick="toggle(this)">
+      <div class="check-box"></div>
+      <div><div class="item-text">Beef chuck roast</div><div class="item-detail">2 lbs</div></div>
+    </div>
+    <div class="shop-item" onclick="toggle(this)">
+      <div class="check-box"></div>
+      <div><div class="item-text">Beef sirloin tips</div><div class="item-detail">2 lbs</div></div>
+    </div>
+
+    <div class="section-label">Dairy</div>
+    <div class="shop-item" onclick="toggle(this)">
+      <div class="check-box"></div>
+      <div><div class="item-text">Butter</div><div class="item-detail">1 stick</div></div>
+    </div>
+
+    <div class="section-label">Grains, Rice & Pasta</div>
+    <div class="shop-item" onclick="toggle(this)">
+      <div class="check-box"></div>
+      <div><div class="item-text">White rice</div><div class="item-detail">5 lb bag</div></div>
+    </div>
+
+    <div class="section-label">Canned Goods</div>
+    <div class="shop-item" onclick="toggle(this)">
+      <div class="check-box"></div>
+      <div><div class="item-text">Pineapple chunks</div><div class="item-detail">1 can in juice</div></div>
+    </div>
+    <div class="shop-item" onclick="toggle(this)">
+      <div class="check-box"></div>
+      <div><div class="item-text">Tomato sauce</div><div class="item-detail">2 cans (15 oz each)</div></div>
+    </div>
+    <div class="shop-item" onclick="toggle(this)">
+      <div class="check-box"></div>
+      <div><div class="item-text">Beef broth</div><div class="item-detail">2 cartons (32 oz each)</div></div>
+    </div>
+    <div class="shop-item" onclick="toggle(this)">
+      <div class="check-box"></div>
+      <div><div class="item-text">Beef gravy</div><div class="item-detail">2 cans or 1 packet mix</div></div>
+    </div>
+    <div class="shop-item" onclick="toggle(this)">
+      <div class="check-box"></div>
+      <div><div class="item-text">Black olives</div><div class="item-detail">1 can</div></div>
+    </div>
+
+    <div class="section-label">Baking</div>
+    <div class="shop-item" onclick="toggle(this)">
+      <div class="check-box"></div>
+      <div><div class="item-text">Brown sugar</div><div class="item-detail">Small bag</div></div>
+    </div>
+
+    <div class="section-label">Spices & Seasonings</div>
+    <div class="shop-item" onclick="toggle(this)">
+      <div class="check-box"></div>
+      <div><div class="item-text">Italian herbs</div><div class="item-detail">Oregano, basil, thyme</div></div>
+    </div>
+    <div class="shop-item" onclick="toggle(this)">
+      <div class="check-box"></div>
+      <div><div class="item-text">Salt & pepper</div><div class="item-detail"></div></div>
+    </div>
+
+    <div class="section-label">Wine & Spirits</div>
+    <div class="shop-item" onclick="toggle(this)">
+      <div class="check-box"></div>
+      <div><div class="item-text">Marsala wine</div><div class="item-detail">1 bottle · cooking wine section</div></div>
+    </div>
+
+    <div class="section-label">Condiments & Sauces</div>
+    <div class="shop-item" onclick="toggle(this)">
+      <div class="check-box"></div>
+      <div><div class="item-text">Soy sauce</div><div class="item-detail">1 bottle</div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Recipes -->
+<div class="section">
+  <h2>Recipes</h2>
+
+  <div class="recipe">
+    <div class="recipe-header" onclick="toggleRecipe(this)">
+      <div>
+        <div class="recipe-title">1. Chicken Marsala</div>
+        <div class="recipe-sub">Chicken · Serve over white rice</div>
+      </div>
+      <div class="recipe-toggle">▾</div>
+    </div>
+    <div class="recipe-body">
+      <h4>Ingredients</h4>
+      <ul>
+        <li>1 lb chicken breast</li>
+        <li>1 pack mushrooms</li>
+        <li>1 cup marsala wine</li>
+        <li>2 tbsp butter</li>
+        <li>Salt and pepper</li>
+      </ul>
+      <h4>Steps</h4>
+      <ol>
+        <li>Season chicken with salt and pepper</li>
+        <li>Cook chicken in pan on medium-high 5-6 min each side, set aside</li>
+        <li>In same pan melt butter, add mushrooms, cook 3 min</li>
+        <li>Pour in marsala wine, stir and let reduce 5 min</li>
+        <li>Add chicken back in, simmer 5 more min</li>
+        <li>Serve sauce over chicken and rice</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-header" onclick="toggleRecipe(this)">
+      <div>
+        <div class="recipe-title">2. Chicken Cacciatore</div>
+        <div class="recipe-sub">Chicken · Serve over white rice</div>
+      </div>
+      <div class="recipe-toggle">▾</div>
+    </div>
+    <div class="recipe-body">
+      <h4>Ingredients</h4>
+      <ul>
+        <li>1 lb chicken breast</li>
+        <li>2 cans tomato sauce</li>
+        <li>2 bell peppers, sliced</li>
+        <li>1 onion, sliced</li>
+        <li>1/4 cup black olives</li>
+        <li>Italian herbs, salt, pepper</li>
+      </ul>
+      <h4>Steps</h4>
+      <ol>
+        <li>Brown chicken in pan 4 min each side, set aside</li>
+        <li>Cook onions and bell peppers in same pan 3 min</li>
+        <li>Add tomato sauce, olives, and Italian herbs</li>
+        <li>Add chicken back in, cover and simmer 20 min</li>
+        <li>Serve over rice</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-header" onclick="toggleRecipe(this)">
+      <div>
+        <div class="recipe-title">3. Teriyaki Chicken</div>
+        <div class="recipe-sub">Chicken · Serve over white rice</div>
+      </div>
+      <div class="recipe-toggle">▾</div>
+    </div>
+    <div class="recipe-body">
+      <h4>Ingredients</h4>
+      <ul>
+        <li>1 lb chicken breast</li>
+        <li>1/4 cup soy sauce</li>
+        <li>2 tbsp brown sugar</li>
+        <li>2 cloves garlic, minced</li>
+        <li>1 tsp ginger</li>
+        <li>1/2 cup pineapple chunks</li>
+      </ul>
+      <h4>Steps</h4>
+      <ol>
+        <li>Mix soy sauce, brown sugar, garlic, ginger in bowl</li>
+        <li>Add chicken to pan, pour sauce over top</li>
+        <li>Cook on medium 6-7 min each side</li>
+        <li>Add pineapple last 3 min</li>
+        <li>Serve over rice with extra sauce from pan</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-header" onclick="toggleRecipe(this)">
+      <div>
+        <div class="recipe-title">4. Classic Pot Roast</div>
+        <div class="recipe-sub">Beef · Serve over white rice</div>
+      </div>
+      <div class="recipe-toggle">▾</div>
+    </div>
+    <div class="recipe-body">
+      <h4>Ingredients</h4>
+      <ul>
+        <li>2 lbs beef chuck roast</li>
+        <li>4 carrots, chopped</li>
+        <li>4 potatoes, cubed</li>
+        <li>1 onion, chopped</li>
+        <li>2 cups beef broth</li>
+        <li>Salt and pepper</li>
+      </ul>
+      <h4>Steps</h4>
+      <ol>
+        <li>Season roast with salt and pepper</li>
+        <li>Sear in pan on all sides 2-3 min each</li>
+        <li>Place in slow cooker with broth, carrots, potatoes, onion</li>
+        <li>Cook on low 7-8 hours (or 3 hours in oven at 300°F covered)</li>
+        <li>Shred meat, serve with gravy over rice</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-header" onclick="toggleRecipe(this)">
+      <div>
+        <div class="recipe-title">5. Beef Tips in Gravy</div>
+        <div class="recipe-sub">Beef · Serve over white rice</div>
+      </div>
+      <div class="recipe-toggle">▾</div>
+    </div>
+    <div class="recipe-body">
+      <h4>Ingredients</h4>
+      <ul>
+        <li>2 lbs sirloin tips</li>
+        <li>1 pack mushrooms</li>
+        <li>1 onion, sliced</li>
+        <li>2 cans beef gravy</li>
+        <li>Salt and pepper</li>
+      </ul>
+      <h4>Steps</h4>
+      <ol>
+        <li>Season beef with salt and pepper</li>
+        <li>Brown beef tips in pan on high heat 2-3 min each side</li>
+        <li>Remove beef, cook onions and mushrooms in same pan 4 min</li>
+        <li>Pour in beef gravy, stir</li>
+        <li>Add beef back in, simmer on low 15 min</li>
+        <li>Serve over rice</li>
+      </ol>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const TOTAL = 18;
+
+  function toggle(el) {
+    el.classList.toggle('checked');
+    updateProgress();
+    const list = document.getElementById('shopping-list');
+    if (el.classList.contains('checked')) {
+      list.appendChild(el);
+    } else {
+      // move back before first checked item
+      const first = list.querySelector('.shop-item.checked');
+      list.insertBefore(el, first || null);
+    }
+  }
+
+  function updateProgress() {
+    const checked = document.querySelectorAll('.shop-item.checked').length;
+    const pct = Math.round((checked / TOTAL) * 100);
+    document.getElementById('progress').style.width = pct + '%';
+    document.getElementById('progress-label').textContent = checked + ' of ' + TOTAL + ' items checked';
+  }
+
+  function toggleRecipe(header) {
+    header.parentElement.classList.toggle('open');
+  }
+</script>
+
+</body>
+</html>
